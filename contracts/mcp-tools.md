@@ -1,0 +1,8 @@
+# MCP contract (planned)
+Official Python MCP SDK, Streamable HTTP transport, protocol initialization, list_tools and call_tool. Independently deployable buyer, seller, marketplace servers; shared reusable client owned by A. Auth principal from verified scoped delegation bound to actor and negotiation; model-provided IDs never establish identity. Tools return structured validated results. No raw credentials or private prompts in shared traces.
+
+Buyer: get_buyer_preferences(), get_budget_constraints(), get_buyer_availability(), search_listings(q, category, limit, offset), get_listing_details(listing_id), validate_buyer_offer(terms: OfferTerms).
+Seller: get_seller_preferences(listing_id), get_pricing_constraints(listing_id), get_seller_availability(listing_id), get_inventory(), get_fulfillment_options(listing_id), validate_seller_offer(listing_id, terms: OfferTerms).
+Marketplace: get_public_listing(listing_id), get_negotiation_history(negotiation_id), submit_offer(SubmitOffer), submit_counteroffer(SubmitOffer), accept_proposal(ProposalDecision), reject_proposal(ProposalDecision), get_negotiation_status(negotiation_id).
+
+Offer mutation returns NegotiationView; listing returns PublicListing; validations return ValidationResult only to owner. History returns authorized immutable offers and sanitized events, never raw model reasoning. Preference results scoped to owner. Buyer cannot access seller server, seller cannot access buyer server. Marketplace tools enforce actor membership and current turn. No human approval tool available to agents. PR-05/06/08 finalize exact discovery schemas jointly and add interoperability tests with a standard MCP client.
