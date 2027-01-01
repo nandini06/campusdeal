@@ -74,3 +74,6 @@ jobs:
         working-directory: frontend
       - run: npm run test:auth
         working-directory: frontend
+
+      - run: npx playwright test tests/buyer.spec.ts
+        working-directory: frontend

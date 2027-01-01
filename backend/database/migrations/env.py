@@ -4,7 +4,10 @@ from alembic import context
 from sqlalchemy import create_engine, pool
 
 from backend.database.base import Base
-from backend.models import user  # noqa: F401 -- register feature metadata
+from backend.models import (
+    buyer,  # noqa: F401 -- register feature metadata
+    user,  # noqa: F401 -- register feature metadata
+)
 
 url = os.environ["DATABASE_URL"]
 if context.is_offline_mode():
@@ -18,3 +21,4 @@ else:
         with context.begin_transaction():
             context.run_migrations()
     engine.dispose()
+

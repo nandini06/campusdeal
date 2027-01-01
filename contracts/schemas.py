@@ -85,8 +85,8 @@ class BuyerConstraints(Contract):
     preferred_price_cents: Money
     max_price_cents: Money
     allowed_fulfillment: Annotated[list[Fulfillment], Field(min_length=1)]
-    availability: list[TimeWindow]
-    instructions: str = ""
+    availability: Annotated[list[TimeWindow], Field(max_length=30)]
+    instructions: Annotated[str, Field(max_length=2000)] = ""
 
     @model_validator(mode="after")
     def budget(self):
@@ -112,6 +112,11 @@ class PublicListing(Contract):
     condition: str
     image_urls: list[str]
     fulfillment_options: list[Fulfillment]
+
+
+class ListingPage(Contract):
+    items: list[PublicListing]
+    total: Annotated[int, Field(ge=0)]
 
 
 class NegotiationView(Contract):
@@ -173,3 +178,4 @@ class ProfileUpdate(Contract):
         ):
             raise ValueError("provide a non-null display name or campus")
         return self
+
