@@ -15,7 +15,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   const response = await fetch("/api/v1" + path, {
     ...options,
     credentials: "same-origin",
-    headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...options.headers },
+    headers: { ...(options.body && !(options.body instanceof FormData) ? { "Content-Type": "application/json" } : {}), ...options.headers },
   });
   if (!response.ok) {
     const data = await response.json().catch(() => null);

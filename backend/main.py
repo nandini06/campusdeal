@@ -3,9 +3,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from backend.api.auth import router as auth_router
+from backend.api.listings import router as listings_router
 
 app = FastAPI(title="CampusDeal", version="0.1.0")
 app.include_router(auth_router)
+app.include_router(listings_router)
 
 
 @app.exception_handler(RequestValidationError)

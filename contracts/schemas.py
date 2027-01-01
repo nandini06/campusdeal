@@ -98,8 +98,14 @@ class BuyerConstraints(Contract):
 class SellerConstraints(Contract):
     minimum_price_cents: Money
     allowed_fulfillment: Annotated[list[Fulfillment], Field(min_length=1)]
-    availability: list[TimeWindow]
-    instructions: str = ""
+    availability: Annotated[list[TimeWindow], Field(max_length=30)]
+    instructions: Annotated[str, Field(max_length=2000)] = ""
+
+    @model_validator(mode="after")
+    def unique_fulfillment(self):
+        if len(set(self.allowed_fulfillment)) != len(self.allowed_fulfillment):
+            raise ValueError("fulfillment options must be unique")
+        return self
 
 
 class PublicListing(Contract):
@@ -173,3 +179,71 @@ class ProfileUpdate(Contract):
         ):
             raise ValueError("provide a non-null display name or campus")
         return self
+
+
+class ListingCategory(StrEnum):
+    FURNITURE = "Furniture"
+    ELECTRONICS = "Electronics"
+    BOOKS = "Books"
+    APPLIANCES = "Appliances"
+    OTHER = "Other"
+
+
+class ListingCondition(StrEnum):
+    NEW = "New"
+    LIKE_NEW = "Like new"
+    GOOD = "Good"
+    FAIR = "Fair"
+    POOR = "Poor"
+
+
+class ListingStatus(StrEnum):
+    ACTIVE = "ACTIVE"
+    RESERVED = "RESERVED"
+    SOLD = "SOLD"
+    DELETED = "DELETED"
+
+
+ListingTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+ListingDescription = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)
+]
+
+
+class ListingCreate(Contract):
+    title: ListingTitle
+    description: ListingDescription
+    asking_price_cents: Money
+    category: ListingCategory
+    condition: ListingCondition
+    constraints: SellerConstraints
+
+    @model_validator(mode="after")
+    def valid_price(self):
+        if self.constraints.minimum_price_cents > self.asking_price_cents:
+            raise ValueError("minimum price must not exceed asking price")
+        return self
+
+
+class ListingUpdate(Contract):
+    title: ListingTitle | None = None
+    description: ListingDescription | None = None
+    asking_price_cents: Money | None = None
+    category: ListingCategory | None = None
+    condition: ListingCondition | None = None
+    constraints: SellerConstraints | None = None
+
+    @model_validator(mode="after")
+    def nonempty_update(self):
+        if not self.model_fields_set or any(
+            getattr(self, name) is None for name in self.model_fields_set
+        ):
+            raise ValueError("provide at least one non-null listing field")
+        return self
+
+
+class OwnedListing(PublicListing):
+    status: ListingStatus
+    constraints: SellerConstraints
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
