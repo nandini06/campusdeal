@@ -2,7 +2,16 @@ from enum import StrEnum
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    SecretStr,
+    StringConstraints,
+    model_validator,
+)
 
 Money = Annotated[int, Field(strict=True, ge=0, le=100_000_000)]
 
@@ -125,3 +134,42 @@ class ProposalDecision(Contract):
 class ValidationResult(Contract):
     valid: bool
     reason_codes: list[str] = []
+
+
+# Role remains a negotiation actor, not an account type.
+DisplayName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+CampusName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+Password = Annotated[SecretStr, Field(min_length=12, max_length=128)]
+
+
+class RegisterRequest(Contract):
+    email: EmailStr
+    password: Password
+    display_name: DisplayName
+    campus: CampusName
+
+
+class LoginRequest(Contract):
+    email: EmailStr
+    password: Annotated[SecretStr, Field(min_length=1, max_length=128)]
+
+
+class UserProfile(Contract):
+    id: UUID
+    email: EmailStr
+    display_name: str
+    campus: str
+    is_operator: bool
+
+
+class ProfileUpdate(Contract):
+    display_name: DisplayName | None = None
+    campus: CampusName | None = None
+
+    @model_validator(mode="after")
+    def nonempty_update(self):
+        if not self.model_fields_set or any(
+            getattr(self, name) is None for name in self.model_fields_set
+        ):
+            raise ValueError("provide a non-null display name or campus")
+        return self

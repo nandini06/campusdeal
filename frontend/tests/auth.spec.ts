@@ -1,0 +1,36 @@
+import { randomUUID } from "node:crypto";
+import { expect, test } from "@playwright/test";
+
+test("register, edit profile, reload, logout and log back in", async ({ page, context }) => {
+  const email = "student-" + randomUUID() + "@example.com";
+  const password = "CampusDeal-test-123!";
+  await page.goto("/register");
+  await page.getByLabel("Full name").fill("Campus Student");
+  await page.getByLabel("University or college").fill("University of Florida");
+  await page.getByLabel("Email address").fill(email);
+  await page.locator("#password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL("/account");
+  await expect(page.getByRole("heading", { name: "My account" })).toBeVisible();
+  const cookie = (await context.cookies()).find((entry) => entry.name === "campusdeal_session");
+  expect(cookie?.httpOnly).toBe(true);
+  expect(cookie?.sameSite).toBe("Strict");
+  await expect(page.getByText(email)).toBeVisible();
+  await page.getByLabel("Full name").fill("Updated Student");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("status")).toHaveText("Profile updated.");
+  await page.reload();
+  await expect(page.getByLabel("Full name")).toHaveValue("Updated Student");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL("/login");
+  await page.goto("/account");
+  await expect(page).toHaveURL("/login");
+  await page.getByLabel("Email address").fill(email);
+  await page.locator("#password").fill("incorrect");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Invalid email or password");
+  await page.locator("#password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL("/account");
+  await expect(page.getByLabel("Full name")).toHaveValue("Updated Student");
+});
