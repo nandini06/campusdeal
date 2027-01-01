@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, Route, Routes, useNavigate } from "react-router-dom";
 import { AccountPage, AuthPage } from "./features/auth/AuthPages";
 import { AuthProvider, useAuth } from "./features/auth/AuthProvider";
+import { Marketplace, ListingDetails } from "./features/marketplace/Marketplace";
+import { PreferencesPage } from "./features/buyer/Preferences";
 import "./styles.css";
 
 function Header() {
@@ -22,6 +24,7 @@ function Header() {
       {error && <button onClick={reload} className="text-sm font-semibold text-brand underline">Retry session</button>}
       {!loading && !error && <div className="flex items-center gap-2 text-sm sm:gap-5">
         {user ? <>
+          <Link to="/buyer/preferences" className="font-semibold text-brand hover:underline">Buyer preferences</Link>
           <Link to="/account" className="font-semibold text-brand hover:underline">My account</Link>
           <button disabled={busy} onClick={signOut} className="rounded-lg border border-stone-300 px-3 py-2 font-medium hover:bg-stone-50 disabled:opacity-60">{busy ? "Signing out…" : "Sign out"}</button>
         </> : <>
@@ -34,29 +37,11 @@ function Header() {
   </header>;
 }
 
-function Home() {
-  const [status, setStatus] = useState("Checking API…");
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/v1/health", { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok || (await response.json()).status !== "ok") throw new Error();
-        setStatus("API connected");
-      })
-      .catch(() => { if (!controller.signal.aborted) setStatus("API unavailable"); });
-    return () => controller.abort();
-  }, []);
-  return <section className="mx-auto max-w-5xl px-6 py-16">
-    <p className="text-sm font-medium text-brand">Campus marketplace</p>
-    <h1 className="mt-3 text-4xl font-semibold tracking-tight">Find what you need around campus.</h1>
-    <p className="mt-4 max-w-xl text-slate-600">Buy and sell second-hand items with student-controlled AI negotiation. Marketplace features are under development.</p>
-    <p role="status" className="mt-8 text-sm text-slate-600">{status}</p>
-  </section>;
-}
-
 function App() {
   return <BrowserRouter><AuthProvider><Header /><main><Routes>
-    <Route path="/" element={<Home />} />
+    <Route path="/" element={<Marketplace />} />
+    <Route path="/listings/:id" element={<ListingDetails />} />
+    <Route path="/buyer/preferences" element={<PreferencesPage />} />
     <Route path="/login" element={<AuthPage key="login" mode="login" />} />
     <Route path="/register" element={<AuthPage key="register" mode="register" />} />
     <Route path="/account" element={<AccountPage />} />
@@ -65,3 +50,4 @@ function App() {
 }
 
 createRoot(document.getElementById("root")!).render(<React.StrictMode><App /></React.StrictMode>);
+

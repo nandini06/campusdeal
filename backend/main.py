@@ -3,9 +3,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from backend.api.auth import router as auth_router
+from backend.api.buyer import router as buyer_router
 
 app = FastAPI(title="CampusDeal", version="0.1.0")
 app.include_router(auth_router)
+app.include_router(buyer_router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -20,3 +22,4 @@ async def validation_error(request: Request, exc: RequestValidationError):
 @app.get("/api/v1/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+

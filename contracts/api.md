@@ -19,3 +19,12 @@ All request and response schemas are in `contracts/schemas.py`. Register and log
 | PATCH /me | ProfileUpdate (display_name and/or campus, non-null) | 200 UserProfile |
 
 UserProfile contains id, email, display_name, campus, is_operator (read-only). Email and operator privileges cannot be changed by these endpoints. Authenticated routes use the server-verified session principal. Duplicate registration is 409, invalid credentials/session 401, disallowed origin 403, validation 422. Browser mutations use same-origin requests. See [auth handoff](../docs/AUTH.md) for session and server-only delegation details.
+
+
+## Buyer and catalog (PR-03)
+- GET /me/buyer-constraints: 200 BuyerConstraints or null (not set); authenticated, no-store.
+- PUT /me/buyer-constraints: 200 BuyerConstraints; full replacement, same-origin auth, no-store.
+- GET /listings: ListingPage; literal title/description search and exact category filter
+  (case-insensitive), limit 1–100 defaults to 24, offset 0–100000 defaults to 0.
+- GET /listings/{listing_id}: PublicListing, 404 if missing or not publicly active.
+- Catalog currently returns 503 until PR-04 supplies the active public projection. No fake listings.
