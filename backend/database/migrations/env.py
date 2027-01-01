@@ -4,7 +4,10 @@ from alembic import context
 from sqlalchemy import create_engine, pool
 
 from backend.database.base import Base
-from backend.models import user  # noqa: F401 -- register feature metadata
+from backend.models import (
+    listing,  # noqa: F401 -- register listing metadata
+    user,  # noqa: F401 -- register feature metadata
+)
 
 url = os.environ["DATABASE_URL"]
 if context.is_offline_mode():
