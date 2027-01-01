@@ -7,7 +7,7 @@ from sqlalchemy.orm import sessionmaker
 
 @lru_cache
 def session_factory():
-    return sessionmaker(bind=create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True))
+    return sessionmaker(bind=create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True, hide_parameters=True))
 
 
 def get_session():
